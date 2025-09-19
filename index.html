@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>පෞරුෂත්ව පරීක්ෂණය</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        /* Professional Modern Design */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #1a202c;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: #ffffff;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            position: relative;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .container:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 16px;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            color: #718096;
+            margin-top: 0;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        p {
+            line-height: 1.7;
+            text-align: justify;
+            margin-bottom: 20px;
+            color: #4a5568;
+            font-size: 1rem;
+        }
+
+        #intro-page p {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        /* Quiz Page Styles */
+        #quiz-page {
+            display: none;
+        }
+
+        #question-text {
+            font-size: 1.25rem;
+            margin-bottom: 32px;
+            font-weight: 500;
+            line-height: 1.6;
+            color: #2d3748;
+            background: #f7fafc;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .option-button {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            color: #4a5568;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .option-button:hover {
+            border-color: #4299e1;
+            background: #ebf8ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.15);
+        }
+
+        .option-button.active {
+            background: #4299e1;
+            border-color: #4299e1;
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(66, 153, 225, 0.4);
+        }
+
+        .nav-buttons {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        #prev-btn, #next-btn, #start-btn, #restart-btn, #save-btn {
+            padding: 14px 28px;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            color: #ffffff;
+            background: #4299e1;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 14px rgba(66, 153, 225, 0.25);
+        }
+        
+        #start-btn {
+            background: #38a169;
+            box-shadow: 0 4px 14px rgba(56, 161, 105, 0.25);
+        }
+
+        #start-btn:hover {
+            background: #2f855a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 161, 105, 0.35);
+        }
+
+        #prev-btn:hover, #next-btn:hover, #restart-btn:hover, #save-btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(66, 153, 225, 0.35);
+        }
+
+        #prev-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Result Page Styles */
+        #result-page {
+            display: none;
+        }
+        
+        #email-form-container {
+            margin-top: 32px;
+            padding: 28px;
+            border-radius: 12px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+        }
+        
+        #email-form-container h3 {
+            color: #2d3748;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        #email-input {
+            width: calc(100% - 24px);
+            padding: 14px 16px;
+            margin-top: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: #ffffff;
+            font-size: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        #email-input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+        
+        #submit-email-btn {
+            margin-top: 20px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            background: #38a169;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 14px rgba(56, 161, 105, 0.25);
+        }
+        
+        #submit-email-btn:hover {
+            background: #2f855a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 161, 105, 0.35);
+        }
+
+        .result-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 32px;
+            margin-top: 32px;
+            text-align: left;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .chart-container {
+            width: 100%;
+            margin: 24px 0;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            height: 120px;
+        }
+
+        .details-section {
+            margin-top: 32px;
+            padding-top: 28px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .details-section h3 {
+            color: #2d3748;
+            margin-top: 32px;
+            font-size: 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            padding: 12px 0;
+            border-bottom: 2px solid #4299e1;
+            margin-bottom: 16px;
+        }
+        
+        .details-section h4 {
+            color: #4a5568;
+            margin-top: 24px;
+            font-size: 1.1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .details-section p, .details-section ul {
+            font-size: 1rem;
+            text-align: justify;
+            color: #4a5568;
+        }
+        
+        .details-section ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .details-section ul li {
+            background: #f7fafc;
+            margin-bottom: 10px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            border-left: 4px solid #4299e1;
+            transition: all 0.2s ease;
+        }
+
+        .details-section ul li:hover {
+            background: #ebf8ff;
+            transform: translateX(4px);
+        }
+
+        /* Analysis Section */
+        #analysis-section {
+            display: none;
+            margin-top: 32px;
+            padding-top: 28px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        #analysis-section h3 {
+            color: #2d3748;
+            font-size: 1.25rem;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .comparison-select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            margin-top: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+        
+        .compare-results {
+            text-align: left;
+            margin-top: 20px;
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        .footer a {
+            color: #4299e1;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .footer a:hover {
+            color: #3182ce;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4299e1 0%, #3182ce 100%);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Type Result Styling */
+        #final-type {
+            color: #4299e1;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        #type-name {
+            color: #2d3748;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 8px 0 16px 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+                border-radius: 12px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            #question-text {
+                font-size: 1.1rem;
+                padding: 20px;
+            }
+            
+            .option-button {
+                padding: 14px 16px;
+                text-align: center;
+            }
+            
+            .nav-buttons {
+                flex-direction: column;
+            }
+            
+            #prev-btn, #next-btn, #start-btn, #restart-btn, #save-btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+            
+            .result-box {
+                padding: 24px;
+            }
+
+            .chart-container {
+                height: 100px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            #question-text {
+                padding: 16px;
+            }
+        }
+
+        /* Enhanced Professional Elements */
+        .professional-header {
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #ebf8ff;
+            color: #2b6cb0;
+            border-radius: 16px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #e2e8f0 50%, transparent 100%);
+            margin: 32px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="intro-page">
+        <div class="professional-header">
+            <div class="status-indicator">Professional Assessment</div>
+            <h1>පෞරුෂත්ව පරීක්ෂණය</h1>
+            <h2>Myers-Briggs Type Indicator (MBTI) Based Assessment</h2>
+        </div>
+        <p>
+            මෙම පරීක්ෂණය මඟින් ඔබගේ පෞරුෂ වර්ගය (Personality Type) සොයා ගැනීමට උපකාරී වේ. පෞරුෂ වර්ග 16 පිළිබඳ මූලික සිද්ධාන්තය වන්නේ මිනිසුන්ගේ ස්වාභාවික කැමැත්ත (natural preferences) අනුව ඔවුන්ගේ පෞරුෂය තේරුම් ගත හැකි බවයි. මෙය ස්වයං-අවබෝධය වැඩි දියුණු කර ගැනීමටත්, අන් අය සමඟ සබඳතා ගොඩනගා ගැනීමටත්, ඔබේ ශක්තීන්ට වඩාත් ගැළපෙන වෘත්තීන් හඳුනා ගැනීමටත් උපකාරී වේ.
+        </p>
+        <p>
+            ඔබේ සිතුවිලි සහ හැඟීම්වලට අනුව අවංකව පිළිතුරු ලබා දෙන්න. මෙම පරීක්ෂණයෙන් ඔබට ලැබෙන ප්‍රතිඵලය ඔබ කවුදැයි දැන ගැනීමට පමණක් නොව, ඔබ මෙන් සාර්ථක වූ ලෝක ප්‍රසිද්ධ පුද්ගලයන් ගැන දැන ගැනීමටද අවස්ථාවක් ලැබේ.
+        </p>
+        <button id="start-btn">ආරම්භ කරන්න</button>
+    </div>
+
+    <div id="quiz-page">
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div id="question-container">
+            <p id="question-text"></p>
+            <div class="options" id="options-container">
+                <button class="option-button" data-value="1">මම කිසිසේත් එකඟ නොවෙමි</button>
+                <button class="option-button" data-value="2">මම එකඟ නොවෙමි</button>
+                <button class="option-button" data-value="3">මා හට ඇත්තේ මධ්‍යස්ථ අදහසකි</button>
+                <button class="option-button" data-value="4">ඔව් මම එකඟ වෙමි</button>
+                <button class="option-button" data-value="5">ඔව් මම අනිවාර්යයෙන්ම එකඟ වෙමි</button>
+            </div>
+        </div>
+        <div class="nav-buttons">
+            <button id="prev-btn">ආපසු</button>
+            <button id="next-btn">ඊළඟ</button>
+        </div>
+    </div>
+
+    <div id="result-page">
+        <div class="professional-header">
+            <h1>ඔබේ ප්‍රතිඵලය</h1>
+        </div>
+        
+        <div id="email-form-container">
+            <h3>ප්‍රතිඵලය ලබා ගැනීමට ඊමේල් ලිපිනය ඇතුලත් කරන්න</h3>
+            <p>ඔබගේ ප්‍රතිඵලයේ රූපයක් සහ විශ්ලේෂණයක් ලබා ගැනීමට ඔබගේ ඊමේල් ලිපිනය ඇතුලත් කරන්න. මෙම දත්ත ඔබගේ පෞරුෂ වර්ගය පිළිබඳව පරීක්ෂා කිරීම සඳහා පමණක් භාවිතා කෙරේ.</p>
+            <form id="email-form">
+                <input type="email" id="email-input" placeholder="ඔබගේ ඊමේල් ලිපිනය" required>
+                <button type="submit" id="submit-email-btn">ඉදිරියට යන්න</button>
+            </form>
+            <div id="email-status"></div>
+        </div>
+        
+        <div id="result-container" class="result-box" style="display: none;">
+            <div id="results-content">
+                <p>ඔබේ පෞරුෂ වර්ගය: <span id="final-type"></span></p>
+                <h4 id="type-name"></h4>
+                <p id="type-description" style="text-align: left;"></p>
+                
+                <div class="section-divider"></div>
+                
+                <div class="chart-container">
+                    <canvas id="eiChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="snChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="tfChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <canvas id="jpChart"></canvas>
+                </div>
+                
+                <div class="details-section">
+                    <h3>ශක්තීන් (Strengths)</h3>
+                    <p id="strengths-list"></p>
+                    <h3>දුර්වලතා (Weaknesses)</h3>
+                    <p id="weaknesses-list"></p>
+                    <h3>ආදර සබඳතා (Romantic Relationships)</h3>
+                    <p id="relationships-info"></p>
+                    <h3>වෘත්තීය මාවත් (Career Paths)</h3>
+                    <p id="career-paths"></p>
+                    <h3>මිත්‍රත්වය (Friendships)</h3>
+                    <p id="friendships-info"></p>
+                    <h4>ඔබ හා සමාන පෞරුෂයක් ඇති ලෝක ප්‍රසිද්ධ පුද්ගලයන්:</h4>
+                    <ul id="celebrity-list"></ul>
+                </div>
+            </div>
+        </div>
+        
+        <div id="analysis-section" style="display: none;">
+            <h3>වෙනත් පෞරුෂ වර්ග සමඟ සංසන්දනය කරන්න</h3>
+            <p style="text-align: center;">වෙනත් පෞරුෂ වර්ගයක් තෝරාගෙන ඔබේ පෞරුෂය සමඟ සංසන්දනය කර බලන්න.</p>
+            <select id="compare-select" class="comparison-select"></select>
+            <div id="compare-results" class="compare-results" style="display: none;">
+                <h4>සංසන්දනාත්මක විශ්ලේෂණය</h4>
+                <p id="comparison-description"></p>
+            </div>
+        </div>
+        
+        <div class="nav-buttons" style="justify-content: center; gap: 20px;">
+            <button id="save-btn" style="display: none;">ප්‍රතිඵලය PNG රූපයක් ලෙස සුරකින්න</button>
+            <button id="restart-btn" style="display: none;">නැවත පටන් ගන්න</button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Developed by <strong>Sanka Rambukwella</strong> | &copy; 2025. All Rights Reserved.</p>
+        <p>More Info: 
+            <a href="https://wa.me/94717888874" target="_blank">
+                <i class="fab fa-whatsapp"></i> WhatsApp 071 788 8874
+            </a>
+        </p>
+    </div>
+</div>
+
+
+<script>
+    // Your JavaScript code remains exactly the same
+    const questions = [
+        // E/I
+        { type: 'I', text: 'දිගු දිනක වැඩකට පසු, මම ශක්තිය ලබා ගන්නේ හුදෙකලාව හෝ මා සමීපතම පුද්ගලයන් කිහිප දෙනෙකු සමඟ කාලය ගත කිරීමෙනි.' },
+        { type: 'I', text: 'කිසියම් දෙයක් ගැන කතා කිරීමට පෙර, මට අවශ්‍ය වන්නේ එය මගේ මනසින් පළමුව සිතා බලා සංවිධානය කර ගැනීමටය.' },
+        { type: 'E', text: 'විශාල සමාජ රැස්වීම්වලදී හෝ සාදවලදී මම ඉක්මනින්ම උද්යෝගයට පත් වී ක්‍රියාශීලී වෙමි.' },
+        { type: 'E', text: 'නව පුද්ගලයන් හමුවීමේදී හෝ කණ්ඩායම් සාකච්ඡාවකදී මම සාමාන්‍යයෙන් කතාබහ ආරම්භ කිරීමට ඉදිරිපත් වෙමි.' },
+        { type: 'E', text: 'මගේ අවධානය බාහිර සිදුවීම්, මිනිසුන් සහ ක්‍රියාවන් වෙත පහසුවෙන් යොමු වේ.' },
+        { type: 'I', text: 'මා සිතන සහ අත්විඳින දේ ගැන ගැඹුරින් මෙනෙහි කිරීමට මම කැමැත්තෙමි.' },
+        
+        // S/N
+        { type: 'S', text: 'ගැටලුවක් විසඳීමේදී, මම විශ්වාසය තබන්නේ දැනටමත් ඔප්පු කර ඇති කරුණු සහ ප්‍රායෝගික අත්දැකීම් මතය.' },
+        { type: 'N', text: 'සාමාන්‍ය දෙයක් පෙනුනත්, එහි සැඟවුණු අර්ථයන්, සම්බන්ධතා සහ අනාගත හැකියාවන් ගැන මම නිතර සිතමි.' },
+        { type: 'S', text: 'මම පියවරෙන් පියවර, විස්තරාත්මකව සහ පිළිවෙලට කටයුතු කිරීමට කැමතියි.' },
+        { type: 'N', text: 'නව අදහසක් හෝ සංකල්පයක් පැහැදිලි කිරීමට උපමාවන් සහ පරිකල්පනීය උදාහරණ භාවිතා කිරීමට මම කැමැත්තෙමි.' },
+        { type: 'S', text: 'මම වර්තමානය සහ "සිදුවෙමින් පවතින දේ" කෙරෙහි දැඩි අවධානයක් යොමු කරමි.' },
+        { type: 'N', text: 'යම් දෙයක් සිදුවන්නේ කෙසේද යන්න පිළිබඳව, ඉවෙන් (hunch) මෙන් හදිසියේ මතුවන අවබෝධයක් ගැන මම විශ්වාස කරමි.' },
+        
+        // T/F
+        { type: 'T', text: 'තීරණ ගැනීමේදී, මම තාර්කික විශ්ලේෂණය (logical analysis) සහ අරමුණු සාධාරණත්වය (objective fairness) ප්‍රධාන කරගනිමි.' },
+        { type: 'F', text: 'වෙනත් අයෙකු දුකට පත්ව සිටින විට, ඔවුන්ගේ හැඟීම් තේරුම් ගෙන ඔවුන්ට අනුකම්පා (compassion) කිරීම වැදගත් වේ.' },
+        { type: 'F', text: 'යම් තීරණයක ප්‍රතිවිපාක (consequences) අදාළ පුද්ගලයන්ට බලපාන්නේ කෙසේද යන්න මම බොහෝ විට සලකා බලමි.' },
+        { type: 'T', text: 'ඕනෑම දෙයක නිවැරදි තීරණය ගැනීම සඳහා සාධක සහ හේතු මත පදනම් වූ ස්ථාවර මූලධර්ම තිබිය යුතුය.' },
+        { type: 'T', text: 'වෙනත් අයකු අපහසුතාවයට පත් කිරීමේ අවදානමක් තිබුණත්, මට සත්‍යය (truth) පැවසීම ඉතා වැදගත්ය.' },
+        { type: 'F', text: 'මිනිසුන් අතර සමගිය (harmony) පවත්වා ගැනීම සහ ගැටුම් වළක්වා ගැනීම මට ඉහළ වටිනාකමක් ගනී.' },
+        
+        // J/P
+        { type: 'J', text: 'මගේ ජීවිතය හැකිතාක් දුරට සැලසුම් සහ සංවිධානාත්මකව තබා ගැනීමට මම කැමැත්තෙමි.' },
+        { type: 'P', text: 'හදිසි අවස්ථා සහ වෙනස්කම්වලට අනුව හැඩගැසීමට මට පහසු වන අතර, ඒ ගැන මම විනෝද වෙමි.' },
+        { type: 'J', text: 'යම් කාර්යයක් කාල සීමාවකට (deadline) පෙර අවසන් කර, තීරණයක් ගෙන අවසාන කිරීමට මට අවශ්‍යය.' },
+        { type: 'P', text: 'මම සාමාන්‍යයෙන් විකල්ප විවෘතව තබා ගැනීමට කැමැත්තෙමි, තීරණයක් ගැනීමට අවශ්‍ය නම් මම ඉක්මන් නොවෙමි.' },
+        { type: 'J', text: 'මම ඉතා කාලය කළමනාකරණය (punctual) කරන සහ නියමිත වේලාවට වැඩ අවසන් කරන පුද්ගලයෙකි.' },
+        { type: 'P', text: 'මට යම් කාර්යයක් කිරීමට තිබේ නම්, මම ඒ සඳහා සෙවීමට, ගවේෂණය කිරීමට සහ අලුත් දේ ඉගෙන ගැනීමට වැඩි කාලයක් ගත කරමි.' }
+    ];
+
+    const personalityTypes = {
+        'INTJ': {
+            name: 'Architect / Mastermind',
+            description: 'මූලෝපායික චින්තකයා, ස්වාධීන, අනාගතය පිළිබඳ සැලසුම් සකස් කිරීමට ප්‍රිය කරයි. ඔවුන්ගේ දැක්ම ප්‍රායෝගික හා ක්‍රියාත්මක කළ හැකි විසඳුම් බවට පත් කිරීමට ඔවුන්ට හැකියාව ඇත.',
+            strengths: 'නිර්මාණශීලී සහ උපායමාර්ගික, ස්වාධීන, ඉහළ විශ්ලේෂණ කුසලතා, ගැටලු විසඳීමට දක්ෂයි.',
+            weaknesses: 'අධික ලෙස විවේචනාත්මක විය හැක, සමාජීය වශයෙන් දුරස් විය හැක, අනවශ්‍ය ලෙස සංවේදී හැඟීම් නොසලකා හැරිය හැක.',
+            relationships: 'සබඳතා සඳහා තර්කනය සහ ස්වාධීනත්වය ගෙන එයි, නමුත් ගැඹුරු සබඳතා ඇති කිරීමටද ඔවුන්ට හැකියාව ඇත.',
+            career_paths: 'විද්‍යාඥයා, මහාචාර්යවරයා, මූල්‍ය විශ්ලේෂක, ව්‍යාපාරික උපායමාර්ගික.',
+            friendships: 'ගැඹුරු සංවාදවලට ප්‍රිය කරන, බුද්ධිමය වශයෙන් උත්තේජනය කරන මිතුරන් සොයයි.',
+            celebrities: ['Elon Musk', 'Mark Zuckerberg', 'Michelle Obama', 'Isaac Newton'],
+            compare: 'ඔබේ තාර්කිකත්වය සහ උපායමාර්ගික ස්වභාවය බොහෝ දෙනා අගය කරයි. නමුත් අන් අයගේ හැඟීම් තේරුම් ගැනීම ඔබට අභියෝගයක් විය හැකිය. අනෙක් පෞරුෂයන් සමඟ සබඳතා ගොඩනගා ගැනීමේදී ඔබේ තාර්කික ස්වභාවය පමණක් නොව, හැඟීම් ද සලකා බැලීම වැදගත් වේ.'
+        },
+        'INTP': {
+            name: 'Logician / Thinker',
+            description: 'විශ්ලේෂණාත්මක, වියුක්ත චින්තකයා, කුතුහලයෙන් පිරි, ප්‍රහේලිකා විසඳීමට ප්‍රිය කරයි. ඔවුන් නව අදහස් සහ සිද්ධාන්ත නිර්මාණය කිරීමට දක්ෂයි.',
+            strengths: 'විශ්ලේෂණාත්මක, මුල් අදහස් ඇති, විවෘත මනසක් ඇති, ඉහළ තාර්කික.',
+            weaknesses: 'අධික ලෙස හුදෙකලා විය හැක, සංවේදනා සහ හැඟීම් නොසලකා හැරිය හැක, ප්‍රායෝගික නොවන විය හැක.',
+            relationships: 'තර්කානුකූල සහ විශ්වාසවන්ත සහකරුවෙකු සොයයි, නමුත් හැඟීම් ප්‍රකාශ කිරීමේදී දුර්වල විය හැක.',
+            career_paths: 'මෘදුකාංග ඉංජිනේරු, මහාචාර්ය, පර්යේෂක, දත්ත විද්‍යාඥ.',
+            friendships: 'බුද්ධිමය වශයෙන් සමාන මිතුරන් සොයයි, ගැඹුරු සාකච්ඡා වලට ප්‍රිය කරයි.',
+            celebrities: ['Albert Einstein', 'Bill Gates', 'Socrates', 'Kristen Stewart'],
+            compare: 'ඔබේ තාර්කික සහ ගැඹුරු චින්තනය ඔබට සුවිශේෂී හැකියාවක් ලබා දෙයි. නමුත් ඔබේ ප්‍රායෝගික නොවන ස්වභාවය සහ හැඟීම් තේරුම් නොගැනීම අන් අය සමඟ සබඳතා පවත්වා ගැනීමේදී අභියෝග ඇති කළ හැකිය. අන් අය සමඟ කටයුතු කිරීමේදී ප්‍රායෝගික පැත්ත සහ ඔවුන්ගේ හැඟීම් පිළිබඳව අවධානය යොමු කිරීමෙන් ඔබට වඩා සාර්ථක විය හැකිය.'
+        },
+        'ENTJ': {
+            name: 'Commander',
+            description: 'නිර්භීත, කාර්යක්ෂම, ස්වභාවික නායකයා, සංවිධානාත්මක කටයුතුවලට ප්‍රිය කරයි. ඔවුන් ඕනෑම කණ්ඩායමකට නායකත්වය දීමට සහ දියුණුවක් ඇති කිරීමට උත්සාහ කරයි.',
+            strengths: 'ශක්තිමත් නායකත්ව කුසලතා, අධිෂ්ඨානශීලී, උපායමාර්ගික, කාර්යක්ෂම.',
+            weaknesses: 'අධික ආධිපත්‍ය දැරීමට ඉඩ ඇත, ඉවසීම අඩුය, සමහර විට අන් අයගේ හැඟීම් නොසලකා හැරිය හැක.',
+            relationships: 'ශක්තිමත්, ස්වාධීන සහකරුවෙකු සොයයි, සහ සබඳතා සඳහා කැපවී සිටී.',
+            career_paths: 'විධායක නිලධාරී, කළමනාකරු, ව්‍යාපාරික උපායමාර්ගික, දේශපාලඥයා.',
+            friendships: 'තමන්ට අභියෝග කළ හැකි සහ වර්ධනයට උදව් කරන මිතුරන් සමඟ ගැලපේ.',
+            celebrities: ['Steve Jobs', 'Tony Robbins', 'Margaret Thatcher', 'Gordon Ramsay'],
+            compare: 'ඔබේ නායකත්ව හැකියාවන් සහ අධිෂ්ඨානශීලී ස්වභාවය ඔබට විශාල සාර්ථකත්වයක් ලබා දෙයි. නමුත් අධික ලෙස ආධිපත්‍ය දැරීම සහ අන් අයගේ හැඟීම් නොසලකා හැරීම ඔබට අභියෝගයක් විය හැකිය. අන් අය සමඟ වැඩ කිරීමේදී සහ නායකත්වය දීමේදී හැඟීම් සහ ඉවසීම පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ENTP': {
+            name: 'Debater / Visionary',
+            description: 'ශක්තිමත්, නව්‍ය, අභියෝග භුක්ති විඳින, අලුත් අදහස්වලට ප්‍රිය කරයි. ඔවුන් බොහෝ විට තර්ක විතර්ක සඳහා උත්සාහ කරයි.',
+            strengths: 'නව්‍ය, ඉක්මන් බුද්ධියක් ඇති, තර්කානුකූල, ඉතා හොඳින් සන්නිවේදනය කළ හැකිය.',
+            weaknesses: 'කම්මැලි වීමට ඉඩ ඇත, සමහර විට සංවේදී නොවන විය හැක, පොරොන්දු කඩ කළ හැක.',
+            relationships: 'බුද්ධිමය වශයෙන් උත්තේජනය කරන සහ විවෘත සබඳතා සඳහා කැමැත්තක් දක්වයි.',
+            career_paths: 'ව්‍යවසායක, නීතිඥ, මානව සම්පත් කළමනාකරු, නිර්මාණකරුවා.',
+            friendships: 'වෙනස් අදහස්වලට විවෘත වන මිතුරන් සමඟ හොඳින් ගැලපේ.',
+            celebrities: ['Leonardo da Vinci', 'Thomas Edison', 'Benjamin Franklin', 'Tom Hanks'],
+            compare: 'ඔබේ නව්‍ය චින්තනය සහ තර්ක කිරීමේ හැකියාව ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ අවධානය නැති වීම සහ පොරොන්දු කඩ කිරීම අන් අය සමඟ ඇති සබඳතා වලට බලපෑ හැකිය. ඔබේ අදහස් ක්‍රියාවට නැංවීමට සහ අන් අය සමඟ ඇති සබඳතා ස්ථාවරව පවත්වා ගැනීමට උත්සාහ කරන්න.'
+        },
+        'INFJ': {
+            name: 'Advocate / Counselor',
+            description: 'අවබෝධයෙන් යුක්ත, සංවේදී, අර්ථය සහ අරමුණ අගය කරයි. ඔවුන් බොහෝ විට අන් අයට උදව් කිරීමට සහ ලෝකය යහපත් ස්ථානයක් කිරීමට උත්සාහ කරයි.',
+            strengths: 'සහජ අවබෝධය, ගැඹුරු සංවේදනය, උපායමාර්ගික, අරමුණක් ඇත.',
+            weaknesses: 'ආරක්ෂිත විය හැක, අධික ලෙස හැඟීම්බර විය හැක, සමහර විට යථාර්ථයෙන් දුරස් විය හැක.',
+            relationships: 'ගැඹුරු, අර්ථවත් සබඳතා සොයයි, සදාචාරය මත පදනම් වූ සබඳතා පවත්වයි.',
+            career_paths: 'මනෝවිද්‍යාඥ, ලේඛකයා, චිකිත්සක, සමාජ සේවක.',
+            friendships: 'විශ්වාසය තැබිය හැකි, ගැඹුරු සංවාදවලට කැමති මිතුරන් සොයයි.',
+            celebrities: ['Martin Luther King Jr.', 'Nelson Mandela', 'Mother Teresa', 'Taylor Swift'],
+            compare: 'ඔබේ සංවේදී ස්වභාවය සහ අන් අයව තේරුම් ගැනීමේ හැකියාව ඔබට විශාල වටිනාකමක් ලබා දෙයි. නමුත් අධික ලෙස හැඟීම්බර වීම සහ යථාර්ථයෙන් දුරස් වීම ඔබට අභියෝගයක් විය හැකිය. අන් අයට උදව් කිරීමට පෙර ඔබේ මානසික සෞඛ්‍යය පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'INFP': {
+            name: 'Mediator / Healer',
+            description: 'පරමාදර්ශී, නිර්මාණශීලී, පෞද්ගලික වටිනාකම් මත ක්‍රියා කරයි. ඔවුන් සාමයට ප්‍රිය කරන අතර අන් අයට උදව් කිරීමට උත්සාහ කරයි.',
+            strengths: 'නිර්මාණශීලී, සංවේදී, කාරුණික, විවෘත මනසක් ඇති.',
+            weaknesses: 'යථාර්ථවාදී නොවන විය හැක, ගැටුම්වලට බිය විය හැක, තමන් ගැන අධික ලෙස විවේචනාත්මක විය හැක.',
+            relationships: 'සමාන වටිනාකම් ඇති, ගැඹුරු සබඳතා සොයයි.',
+            career_paths: 'ලේඛක, කලාකරුවා, ගුරුවරයා, චිකිත්සක.',
+            friendships: 'සමාන අදහස් ඇති, නිර්මාණශීලී සහ අවබෝධයෙන් යුක්ත මිතුරන් සොයයි.',
+            celebrities: ['William Shakespeare', 'J.R.R. Tolkien', 'Johnny Depp', 'Princess Diana'],
+            compare: 'ඔබේ පරමාදර්ශී ස්වභාවය සහ නිර්මාණශීලීත්වය ඔබට සුවිශේෂී හැකියාවක් ලබා දෙයි. නමුත් ඔබේ යථාර්ථවාදී නොවන බව සහ ගැටුම්වලට බිය වීම අන් අය සමඟ ඇති සබඳතාවලට බලපෑ හැකිය. සැබෑ ලෝකය සහ ඔබේ පරමාදර්ශ අතර සමබරතාවයක් ඇති කර ගැනීමට උත්සාහ කරන්න.'
+        },
+        'ENFJ': {
+            name: 'Protagonist / Teacher',
+            description: 'ආකර්ශනීය, සහයෝගය දෙන, අන් අයට වර්ධනය වීමට උපකාර කිරීමට ප්‍රිය කරයි. ඔවුන් ස්වභාවික නායකයන් සහ උපදේශකයන් වේ.',
+            strengths: 'සමාජශීලී, අන් අයට උදව් කිරීමට කැමතියි, ශක්තිමත් නායකත්ව හැකියාවන්, සංවේදී.',
+            weaknesses: 'අන් අයගේ අදහස්වලට අධික ලෙස සවන් දීමට ඉඩ ඇත, අධික ලෙස සංවේදී විය හැක, අධික ලෙස කැපවිය හැක.',
+            relationships: 'ගැඹුරු, අර්ථවත් සබඳතා සොයයි, තම සහකරුවාට සහයෝගය දීමට කැමතියි.',
+            career_paths: 'ගුරුවරයා, පුහුණුකරු, උපදේශක, මානව සම්පත් කළමනාකරු.',
+            friendships: 'ඕනෑම කෙනෙකු සමඟ මිත්‍ර විය හැක, නමුත් ගැඹුරු සබඳතා සොයයි.',
+            celebrities: ['Barack Obama', 'Oprah Winfrey', 'Morgan Freeman', 'Jennifer Lawrence'],
+            compare: 'ඔබේ ආකර්ශනීය ස්වභාවය සහ අන් අයට උදව් කිරීමට ඇති කැමැත්ත ඔබට විශාල සාර්ථකත්වයක් ලබා දෙයි. නමුත් ඔබේ අධික සංවේදීතාව සහ අන් අයගේ අදහස්වලට අධික ලෙස සවන් දීම අභියෝගයක් විය හැකිය. අන් අය වෙනුවෙන් කැපවීමට පෙර ඔබේ අවශ්‍යතා පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ENFP': {
+            name: 'Campaigner / Champion',
+            description: 'උද්යෝගිමත්, පරිකල්පනීය, ආශ්වාදයෙන් ජීවත් වේ. ඔවුන් අලුත් අත්දැකීම් සොයන අතර ජීවිතය භුක්ති විඳීමට ප්‍රිය කරයි.',
+            strengths: 'නිර්මාණශීලී, සමාජශීලී, ශක්තිමත්, විවෘත මනසක් ඇත.',
+            weaknesses: 'ක්‍රමවත් නොවන විය හැක, අවධානය නැති විය හැක, අධික ලෙස ආවේගශීලී විය හැක.',
+            relationships: 'සමාන අදහස් ඇති, විනෝදයට ප්‍රිය කරන සහකරුවෙකු සොයයි.',
+            career_paths: 'ව්‍යවසායක, නිර්මාණකරුවා, මාධ්‍යවේදියා, කලාකරුවා.',
+            friendships: 'මිතුරන් විශාල ප්‍රමාණයක් ඇත, විනෝදයට ප්‍රිය කරන අතර ධනාත්මක ශක්තිය ගෙන එයි.',
+            celebrities: ['Walt Disney', 'Robin Williams', 'Ellen DeGeneres', 'Robert Downey Jr.'],
+            compare: 'ඔබේ උද්යෝගිමත් සහ නිර්මාණශීලී ස්වභාවය ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ ක්‍රමවත් නොවන බව සහ ආවේගශීලී ස්වභාවය අභියෝගයක් විය හැකිය. ඔබේ අදහස් ක්‍රියාවට නැංවීමට සහ අන් අය සමඟ ඇති සබඳතා ස්ථාවරව පවත්වා ගැනීමට උත්සාහ කරන්න.'
+        },
+        'ISTJ': {
+            name: 'Logistician / Inspector',
+            description: 'වගකිව යුතු, විස්තර කෙරෙහි අවධානය යොමු කරන, යුතුකම සහ පිළිවෙල අගය කරයි. ඔවුන් විශ්වාසවන්ත හා ස්ථාවර පුද්ගලයන් වේ.',
+            strengths: 'වගකිව යුතු, විශ්වාසවන්ත, ප්‍රායෝගික, ඉහළ කාර්යක්ෂම.',
+            weaknesses: 'නම්‍යශීලී නොවන විය හැක, නව අදහස්වලට අකමැති විය හැක, අන් අයගේ හැඟීම් තේරුම් නොගැනීමට ඉඩ ඇත.',
+            relationships: 'විශ්වාසවන්ත, ස්ථාවර සහකරුවෙකු සොයයි.',
+            career_paths: 'ගණකාධිකාරී, ඉංජිනේරු, නීතිඥ, පරිපාලක.',
+            friendships: 'කාලය සමඟ ගොඩනැගෙන විශ්වාසවන්ත හා ස්ථාවර මිත්‍රත්වයන් සොයයි.',
+            celebrities: ['George Washington', 'Jeff Bezos', 'Denzel Washington', 'Natalie Portman'],
+            compare: 'ඔබේ වගකීම් සහගත සහ කාර්යක්ෂම ස්වභාවය ඔබට විශාල සාර්ථකත්වයක් ලබා දෙයි. නමුත් ඔබේ නම්‍යශීලී නොවන බව සහ නව අදහස්වලට අකමැති වීම අභියෝගයක් විය හැකිය. නව අදහස්වලට විවෘත වීම සහ අන් අයගේ හැඟීම් පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ISFJ': {
+            name: 'Defender / Nurturer',
+            description: 'සෙනෙහසින් යුක්ත, විශ්වාසවන්ත, අන් අයට උපකාර කිරීමට කැපවී සිටී. ඔවුන් බොහෝ විට අන් අයගේ අවශ්‍යතා තමන්ගේ අවශ්‍යතා වලට වඩා ඉහළින් තබයි.',
+            strengths: 'කරුණාවන්ත, විශ්වාසවන්ත, වගකිව යුතු, සංවේදී.',
+            weaknesses: 'ගැටුම්වලට බිය විය හැක, තමන්ගේ අවශ්‍යතා නොසලකා හැරිය හැක, විවේචනවලට අධික ලෙස සංවේදී විය හැක.',
+            relationships: 'සහයෝගය දෙන, ආදරණීය සහකරුවෙකු සොයයි.',
+            career_paths: 'හෙදිය, සමාජ සේවක, ගුරුවරයා, චිකිත්සක.',
+            friendships: 'මිතුරන්ගේ අවශ්‍යතා සඳහා කැපවී සිටී.',
+            celebrities: ['Queen Elizabeth II', 'Mother Teresa', 'Beyoncé', 'Vin Diesel'],
+            compare: 'ඔබේ කරුණාවන්ත සහ සහයෝගය දෙන ස්වභාවය ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ ගැටුම්වලට බිය වීම සහ ඔබේ අවශ්‍යතා නොසලකා හැරීම අභියෝගයක් විය හැකිය. අන් අයට උදව් කිරීමට පෙර ඔබේ අවශ්‍යතා පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ESTJ': {
+            name: 'Executive / Overseer',
+            description: 'සංවිධානාත්මක, ප්‍රායෝගික, සම්ප්‍රදාය සහ ව්‍යුහය අගය කරයි. ඔවුන් නීති සහ රෙගුලාසි අනුගමනය කිරීමට ප්‍රිය කරන අතර ක්‍රියාවට නැංවීමට දක්ෂයි.',
+            strengths: 'සංවිධානාත්මක, වගකිව යුතු, කාර්යක්ෂම, විශ්වාසවන්ත.',
+            weaknesses: 'අධික ලෙස නීතිරීතිවලට ඇලී සිටිය හැක, දැඩි විය හැක, හැඟීම් නොසලකා හැරිය හැක.',
+            relationships: 'ස්ථාවර සහ විශ්වාසවන්ත සබඳතා සොයයි.',
+            career_paths: 'කළමනාකරු, හමුදා නිලධාරී, පොලිස් නිලධාරී, ව්‍යාපාරික.',
+            friendships: 'විශ්වාසය තැබිය හැකි සහ ස්ථාවර මිතුරන් සොයයි.',
+            celebrities: ['Henry Ford', 'James Monroe', 'Emma Watson', 'Judge Judy'],
+            compare: 'ඔබේ සංවිධානාත්මක සහ කාර්යක්ෂම ස්වභාවය ඔබට විශාල සාර්ථකත්වයක් ලබා දෙයි. නමුත් ඔබේ අධික දැඩි බව සහ හැඟීම් නොසලකා හැරීම අභියෝගයක් විය හැකිය. අන් අය සමඟ වැඩ කිරීමේදී සහ නායකත්වය දීමේදී හැඟීම් සහ ඉවසීම පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ESFJ': {
+            name: 'Consul / Provider',
+            description: 'සමාජශීලී, විශ්වාසවන්ත, ප්‍රජාව සහ කණ්ඩායම් ක්‍රියාකාරකම්වල දියුණු වේ. ඔවුන් අන් අයගේ අවශ්‍යතා සඳහා ඉහළ අවධානයක් යොමු කරයි.',
+            strengths: 'සමාජශීලී, කරුණාවන්ත, වගකිව යුතු, සහයෝගය දෙන.',
+            weaknesses: 'අන් අයගේ අදහස්වලට අධික ලෙස සවන් දීමට ඉඩ ඇත, තමන්ගේ අවශ්‍යතා නොසලකා හැරිය හැක.',
+            relationships: 'අන්‍යෝන්‍ය වශයෙන් සහයෝගය දෙන සහ සමබර සබඳතා සොයයි.',
+            career_paths: 'ගුරුවරයා, කළමනාකරු, සමාජ සේවක, චිකිත්සක.',
+            friendships: 'විශාල මිතුරු කවයක් ඇත, මිතුරන්ට උදව් කිරීමට ප්‍රිය කරයි.',
+            celebrities: ['Bill Clinton', 'Taylor Swift', 'Jennifer Garner', 'Drew Barrymore'],
+            compare: 'ඔබේ සමාජශීලී සහ කරුණාවන්ත ස්වභාවය ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ අධික සංවේදීතාව සහ අන් අයගේ අදහස්වලට අධික ලෙස සවන් දීම අභියෝගයක් විය හැකිය. අන් අයට උදව් කිරීමට පෙර ඔබේ අවශ්‍යතා පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ISTP': {
+            name: 'Virtuoso / Crafter',
+            description: 'ස්වාධීන, අනුවර්තනය විය හැකි, ප්‍රායෝගිකව ගැටලු විසඳීමට ප්‍රිය කරයි. ඔවුන් ක්‍රියාකාරී සහ අවදානම් ගැනීමට ප්‍රිය කරන පුද්ගලයන් වේ.',
+            strengths: 'ප්‍රායෝගික, ඉහළ නම්‍යශීලී, අවදානම් ගැනීමට කැමති, විශ්ලේෂණාත්මක.',
+            weaknesses: 'ඉතා රහස්‍ය විය හැක, කැපවීම්වලට අකමැති විය හැක, ආවේගශීලී විය හැක.',
+            relationships: 'විවෘත හා ක්‍රියාශීලී සහකරුවෙකු සොයයි.',
+            career_paths: 'ඉංජිනේරු, ගුවන් නියමුවා, යාන්ත්‍රික ශිල්පී, ගිනි නවන භටයා.',
+            friendships: 'ප්‍රායෝගික ක්‍රියාකාරකම්වලට කැමති මිතුරන් සොයයි.',
+            celebrities: ['Clint Eastwood', 'Bruce Lee', 'Michael Jordan', 'Tom Cruise'],
+            compare: 'ඔබේ ප්‍රායෝගික සහ නම්‍යශීලී ස්වභාවය ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ අධික රහස්‍ය ස්වභාවය සහ ආවේගශීලී බව අභියෝගයක් විය හැකිය. අන් අය සමඟ ඇති සබඳතා ගොඩනගා ගැනීමේදී ඔබේ හැඟීම් ප්‍රකාශ කිරීමට උත්සාහ කරන්න.'
+        },
+        'ISFP': {
+            name: 'Adventurer / Artist',
+            description: 'සන්සුන්, නිර්මාණශීලී, නිදහස සහ අත්දැකීම් අගය කරයි. ඔවුන් කලාව සහ ස්වභාවධර්මයට ප්‍රිය කරන පුද්ගලයන් වේ.',
+            strengths: 'කරුණාවන්ත, නම්‍යශීලී, සංවේදී, කලාත්මක.',
+            weaknesses: 'අධික ලෙස සංවේදී විය හැක, සැලසුම් කිරීමට අකමැති විය හැක, අන් අයගේ අදහස්වලට පහසුවෙන් බලපෑම් විය හැක.',
+            relationships: 'සමාන අදහස් ඇති සහ අවබෝධයෙන් යුක්ත සහකරුවෙකු සොයයි.',
+            career_paths: 'කලාකරුවා, සංගීතඥයා, චි키ත්සක, නිර්මාණකරුවා.',
+            friendships: 'විවෘත හා කලාත්මක මිතුරන් සොයයි.',
+            celebrities: ['Michael Jackson', 'Britney Spears', 'Bob Ross', 'Avril Lavigne'],
+            compare: 'ඔබේ නිර්මාණශීලී සහ කලාත්මක ස්වභාවය ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ අධික සංවේදීතාව සහ සැලසුම් කිරීමට අකමැති වීම අභියෝගයක් විය හැකිය. ඔබේ හැඟීම් කළමනාකරණය කිරීමට සහ ඔබේ අදහස් ක්‍රියාවට නැංවීමට උත්සාහ කරන්න.'
+        },
+        'ESTP': {
+            name: 'Entrepreneur / Dynamo',
+            description: 'ශක්තිමත්, ක්‍රියාකාරී, උද්යෝගයෙන් ජීවත් වේ. ඔවුන් බොහෝ විට අවදානම් ගනිමින් ක්ෂණිකව ක්‍රියා කිරීමට කැමතියි.',
+            strengths: 'ක්‍රියාශීලී, සමාජශීලී, ප්‍රායෝගික, අවදානම් ගැනීමට කැමති.',
+            weaknesses: 'ආවේගශීලී විය හැක, පොරොන්දු කඩ කළ හැක, නීතිරීතිවලට අකමැති විය හැක.',
+            relationships: 'විනෝදයට සහ අත්දැකීම්වලට ප්‍රිය කරන සහකරුවෙකු සොයයි.',
+            career_paths: 'විකුණුම් කළමනාකරු, ව්‍යවසායක, පොලිස් නිලධාරී, නළු නිළියන්.',
+            friendships: 'නව අත්දැකීම්වලට ප්‍රිය කරන මිතුරන් සොයයි.',
+            celebrities: ['Donald Trump', 'Madonna', 'Jack Nicholson', 'Eddie Murphy'],
+            compare: 'ඔබේ ක්‍රියාශීලී සහ ආවේගශීලී ස්වභාවය ඔබට විශාල සාර්ථකත්වයක් ලබා දෙයි. නමුත් ඔබේ ආවේගශීලී බව සහ නීතිරීතිවලට අකමැති වීම අභියෝගයක් විය හැකිය. ඔබේ ක්‍රියාවන්හි ප්‍රතිවිපාක පිළිබඳව අවධානය යොමු කිරීම වැදගත් වේ.'
+        },
+        'ESFP': {
+            name: 'Entertainer / Performer',
+            description: 'විනෝදයට ප්‍රිය කරන, ස්වයංසිද්ධ, සමාජ අන්තර්ක්‍රියාවල දියුණු වේ. ඔවුන් අවධානයට ලක්වීමට ප්‍රිය කරන අතර අන් අයට විනෝදයක් ලබා දෙයි.',
+            strengths: 'සමාජශීලී, ශක්තිමත්, විනෝදයට ප්‍රිය කරන, ප්‍රායෝගික.',
+            weaknesses: 'අධික ලෙස ආවේගශීලී විය හැක, සැලසුම් කිරීමට අකමැති විය හැක, විවේචනවලට සංවේදී විය හැක.',
+            relationships: 'සමාන අදහස් ඇති, ක්‍රියාශීලී සහ විනෝදයට ප්‍රිය කරන සහකරුවෙකු සොයයි.',
+            career_paths: 'නළු නිළියන්, විකුණුම් කළමනාකරු, ගුරුවරයා, සිදුවීම් සංවිධායක.',
+            friendships: 'ඕනෑම කෙනෙකු සමඟ මිත්‍ර විය හැක, නමුත් විනෝදයට ප්‍රිය කරන මිතුරන් සමඟ වඩාත් හොඳින් ගැලපේ.',
+            celebrities: ['Marilyn Monroe', 'Elvis Presley', 'Will Smith', 'Jamie Foxx'],
+            compare: 'ඔබේ සමාජශීලී සහ විනෝදයට ප්‍රිය කරන ස්වභාවය ඔබට විශාල වාසියක් ගෙන දෙයි. නමුත් ඔබේ අධික ආවේගශීලී බව සහ සැලසුම් කිරීමට අකමැති වීම අභියෝගයක් විය හැකිය. ඔබේ ක්‍රියාවන්හි ප්‍රතිවිපාක පිළිබඳව අවධානය යොමු කිරීම සහ සැලසුම් කිරීමට උත්සාහ කිරීම වැදගත් වේ.'
+        }
+    };
+    
+    let answers = [];
+    let currentQuestionIndex = 0;
+    let userFinalType = '';
+    let scores = {}; // Make scores global
+
+    const startBtn = document.getElementById('start-btn');
+    const introPage = document.getElementById('intro-page');
+    const quizPage = document.getElementById('quiz-page');
+    const resultPage = document.getElementById('result-page');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const resultsContent = document.getElementById('results-content');
+    const finalTypeEl = document.getElementById('final-type');
+    const typeNameEl = document.getElementById('type-name');
+    const typeDescriptionEl = document.getElementById('type-description');
+    const strengthsEl = document.getElementById('strengths-list');
+    const weaknessesEl = document.getElementById('weaknesses-list');
+    const relationshipsEl = document.getElementById('relationships-info');
+    const careerEl = document.getElementById('career-paths');
+    const friendshipsEl = document.getElementById('friendships-info');
+    const celebrityListEl = document.getElementById('celebrity-list');
+    const compareSelect = document.getElementById('compare-select');
+    const compareResults = document.getElementById('compare-results');
+    const comparisonDescriptionEl = document.getElementById('comparison-description');
+    const analysisSection = document.getElementById('analysis-section');
+    const emailFormContainer = document.getElementById('email-form-container');
+    const emailForm = document.getElementById('email-form');
+    const emailInput = document.getElementById('email-input');
+    const emailStatus = document.getElementById('email-status');
+    const progressBar = document.getElementById('progress-bar');
+
+    // ** Replace with your Google Apps Script URL **
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbynvVyzzm4b9FV-HpjpYuTG-KNHNrBSwpVCd6IqkWwZUL9tb7PiTHRpvrd5Itr2GCFP/exec";
+
+    startBtn.addEventListener('click', () => {
+        answers = [];
+        currentQuestionIndex = 0;
+        introPage.style.display = 'none';
+        quizPage.style.display = 'block';
+        updateProgressBar();
+        showQuestion();
+    });
+
+    restartBtn.addEventListener('click', () => {
+        window.location.reload();
+    });
+
+    saveBtn.addEventListener('click', () => {
+        html2canvas(resultsContent).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'පෞරුෂත්ව_ප්‍රතිඵල.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    });
+
+    optionsContainer.addEventListener('click', (event) => {
+        if (event.target.classList.contains('option-button')) {
+            const value = parseInt(event.target.getAttribute('data-value'));
+            answers[currentQuestionIndex] = {
+                type: questions[currentQuestionIndex].type,
+                value: value
+            };
+            document.querySelectorAll('.option-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+    });
+
+    nextBtn.addEventListener('click', () => {
+        if (answers[currentQuestionIndex]) {
+            currentQuestionIndex++;
+            updateProgressBar();
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                calculateScoresAndType();
+                showResultsPage();
+            }
+        } else {
+            alert('කරුණාකර පිළිතුරක් තෝරන්න.');
+        }
+    });
+
+    prevBtn.addEventListener('click', () => {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            updateProgressBar();
+            showQuestion();
+        }
+    });
+
+    compareSelect.addEventListener('change', () => {
+        const selectedType = compareSelect.value;
+        if (selectedType === 'select') {
+            compareResults.style.display = 'none';
+        } else {
+            const comparisonText = personalityTypes[selectedType].compare;
+            comparisonDescriptionEl.textContent = comparisonText;
+            compareResults.style.display = 'block';
+        }
+    });
+
+    emailForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = emailInput.value;
+        if (email) {
+            emailStatus.textContent = 'දත්ත යවමින්...';
+            
+            const data = {
+                email: email,
+                timestamp: new Date().toLocaleString(),
+                type: userFinalType,
+                ei_score: scores.E > scores.I ? `E: ${scores.E}` : `I: ${scores.I}`,
+                sn_score: scores.S > scores.N ? `S: ${scores.S}` : `N: ${scores.N}`,
+                tf_score: scores.T > scores.F ? `T: ${scores.T}` : `F: ${scores.F}`,
+                jp_score: scores.J > scores.P ? `J: ${scores.J}` : `P: ${scores.P}`
+            };
+
+            fetch(GAS_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            })
+            .then(() => {
+                emailStatus.textContent = 'ඔබගේ ප්‍රතිඵල සුරැකිණි. ස්තුතියි!';
+                emailFormContainer.style.display = 'none';
+                document.getElementById('result-container').style.display = 'block';
+                saveBtn.style.display = 'block';
+                restartBtn.style.display = 'block';
+                analysisSection.style.display = 'block';
+                
+                showCharts();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                emailStatus.textContent = 'දත්ත සුරැකීමේදී දෝෂයක් සිදුවිය. කරුණාකර නැවත උත්සාහ කරන්න.';
+            });
+        }
+    });
+
+    function updateProgressBar() {
+        const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+    }
+
+    function showQuestion() {
+        const question = questions[currentQuestionIndex];
+        questionText.textContent = `(${currentQuestionIndex + 1}/${questions.length}) ${question.text}`;
+        document.querySelectorAll('.option-button').forEach(btn => btn.classList.remove('active'));
+        if (answers[currentQuestionIndex]) {
+            const selectedValue = answers[currentQuestionIndex].value;
+            document.querySelector(`.option-button[data-value="${selectedValue}"]`).classList.add('active');
+        }
+        prevBtn.disabled = currentQuestionIndex === 0;
+        nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? 'ප්‍රතිඵලය බලන්න' : 'ඊළඟ';
+    }
+
+    function calculateScoresAndType() {
+        scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        answers.forEach(answer => {
+            scores[answer.type] += answer.value;
+        });
+
+        const E_total = questions.filter(q => q.type === 'E').length;
+        const I_total = questions.filter(q => q.type === 'I').length;
+        const S_total = questions.filter(q => q.type === 'S').length;
+        const N_total = questions.filter(q => q.type === 'N').length;
+        const T_total = questions.filter(q => q.type === 'T').length;
+        const F_total = questions.filter(q => q.type === 'F').length;
+        const J_total = questions.filter(q => q.type === 'J').length;
+        const P_total = questions.filter(q => q.type === 'P').length;
+
+        const E_percentage = ((scores.E / (E_total * 5)) * 100).toFixed(0);
+        const I_percentage = ((scores.I / (I_total * 5)) * 100).toFixed(0);
+        const S_percentage = ((scores.S / (S_total * 5)) * 100).toFixed(0);
+        const N_percentage = ((scores.N / (N_total * 5)) * 100).toFixed(0);
+        const T_percentage = ((scores.T / (T_total * 5)) * 100).toFixed(0);
+        const F_percentage = ((scores.F / (F_total * 5)) * 100).toFixed(0);
+        const J_percentage = ((scores.J / (J_total * 5)) * 100).toFixed(0);
+        const P_percentage = ((scores.P / (P_total * 5)) * 100).toFixed(0);
+
+        userFinalType = (parseInt(E_percentage) > parseInt(I_percentage)) ? 'E' : 'I';
+        userFinalType += (parseInt(S_percentage) > parseInt(N_percentage)) ? 'S' : 'N';
+        userFinalType += (parseInt(T_percentage) > parseInt(F_percentage)) ? 'T' : 'F';
+        userFinalType += (parseInt(J_percentage) > parseInt(P_percentage)) ? 'J' : 'P';
+    }
+
+    function showResultsPage() {
+        quizPage.style.display = 'none';
+        resultPage.style.display = 'block';
+
+        const resultInfo = personalityTypes[userFinalType] || {
+            name: 'අදාල තොරතුරු නොමැත',
+            description: 'මෙම පෞරුෂ වර්ගය පිළිබඳ විස්තරයක් තවමත් ඇතුළත් කර නොමැත.',
+            strengths: 'නොදනී',
+            weaknesses: 'නොදනී',
+            relationships: 'නොදනී',
+            career_paths: 'නොදනී',
+            friendships: 'නොදනී',
+            celebrities: ['නොදනී']
+        };
+
+        finalTypeEl.textContent = userFinalType;
+        typeNameEl.textContent = `- ${resultInfo.name}`;
+        typeDescriptionEl.textContent = resultInfo.description;
+        strengthsEl.textContent = resultInfo.strengths;
+        weaknessesEl.textContent = resultInfo.weaknesses;
+        relationshipsEl.textContent = resultInfo.relationships;
+        careerEl.textContent = resultInfo.career_paths;
+        friendshipsEl.textContent = resultInfo.friendships;
+        celebrityListEl.innerHTML = resultInfo.celebrities.map(celeb => `<li>${celeb}</li>`).join('');
+
+        compareSelect.innerHTML = `<option value="select">පෞරුෂ වර්ගයක් තෝරන්න...</option>`;
+        Object.keys(personalityTypes).forEach(type => {
+            if (type !== userFinalType) {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = `${type} - ${personalityTypes[type].name}`;
+                compareSelect.appendChild(option);
+            }
+        });
+    }
+
+    function showCharts() {
+        const E_total = questions.filter(q => q.type === 'E').length;
+        const I_total = questions.filter(q => q.type === 'I').length;
+        const S_total = questions.filter(q => q.type === 'S').length;
+        const N_total = questions.filter(q => q.type === 'N').length;
+        const T_total = questions.filter(q => q.type === 'T').length;
+        const F_total = questions.filter(q => q.type === 'F').length;
+        const J_total = questions.filter(q => q.type === 'J').length;
+        const P_total = questions.filter(q => q.type === 'P').length;
+
+        const E_percentage = ((scores.E / (E_total * 5)) * 100).toFixed(0);
+        const I_percentage = ((scores.I / (I_total * 5)) * 100).toFixed(0);
+        const S_percentage = ((scores.S / (S_total * 5)) * 100).toFixed(0);
+        const N_percentage = ((scores.N / (N_total * 5)) * 100).toFixed(0);
+        const T_percentage = ((scores.T / (T_total * 5)) * 100).toFixed(0);
+        const F_percentage = ((scores.F / (F_total * 5)) * 100).toFixed(0);
+        const J_percentage = ((scores.J / (J_total * 5)) * 100).toFixed(0);
+        const P_percentage = ((scores.P / (P_total * 5)) * 100).toFixed(0);
+        
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            scales: {
+                x: {
+                    stacked: true,
+                    max: 100,
+                    grid: { display: false },
+                    ticks: { callback: function(value) { return value + '%'; } }
+                },
+                y: {
+                    stacked: true,
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: false }
+            }
+        };
+
+        const eiChartData = {
+            labels: ['E vs I'],
+            datasets: [{
+                label: 'E',
+                data: [E_percentage],
+                backgroundColor: '#6e8efb'
+            }, {
+                label: 'I',
+                data: [I_percentage],
+                backgroundColor: '#dc3545'
+            }]
+        };
+
+        const snChartData = {
+            labels: ['S vs N'],
+            datasets: [{
+                label: 'S',
+                data: [S_percentage],
+                backgroundColor: '#28a745'
+            }, {
+                label: 'N',
+                data: [N_percentage],
+                backgroundColor: '#ffc107'
+            }]
+        };
+
+        const tfChartData = {
+            labels: ['T vs F'],
+            datasets: [{
+                label: 'T',
+                data: [T_percentage],
+                backgroundColor: '#17a2b8'
+            }, {
+                label: 'F',
+                data: [F_percentage],
+                backgroundColor: '#fd7e14'
+            }]
+        };
+
+        const jpChartData = {
+            labels: ['J vs P'],
+            datasets: [{
+                label: 'J',
+                data: [J_percentage],
+                backgroundColor: '#6c757d'
+            }, {
+                label: 'P',
+                data: [P_percentage],
+                backgroundColor: '#a777e3'
+            }]
+        };
+
+        Chart.getChart('eiChart')?.destroy();
+        Chart.getChart('snChart')?.destroy();
+        Chart.getChart('tfChart')?.destroy();
+        Chart.getChart('jpChart')?.destroy();
+
+        new Chart(document.getElementById('eiChart'), { type: 'bar', data: eiChartData, options: chartOptions });
+        new Chart(document.getElementById('snChart'), { type: 'bar', data: snChartData, options: chartOptions });
+        new Chart(document.getElementById('tfChart'), { type: 'bar', data: tfChartData, options: chartOptions });
+        new Chart(document.getElementById('jpChart'), { type: 'bar', data: jpChartData, options: chartOptions });
+    }
+
+    // Initialize the quiz page hidden
+    document.addEventListener('DOMContentLoaded', () => {
+        quizPage.style.display = 'none';
+        resultPage.style.display = 'none';
+    });
+</script>
+
+</body>
+</html>
